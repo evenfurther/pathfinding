@@ -5,6 +5,7 @@ use indexmap::map::Entry::{Occupied, Vacant};
 use std::hash::Hash;
 
 pub mod astar;
+pub mod bellman_ford;
 pub mod bfs;
 pub mod count_paths;
 pub mod cycle_detection;

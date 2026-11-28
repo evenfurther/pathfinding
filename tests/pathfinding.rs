@@ -33,6 +33,16 @@ mod ex1 {
     }
 
     #[test]
+    fn bellman_ford_ok() {
+        for target in 0..9 {
+            assert_eq!(
+                bellman_ford(&1, successors, |&node| node == target),
+                Ok(expected(target))
+            );
+        }
+    }
+
+    #[test]
     fn dijkstra_ok() {
         for target in 0..9 {
             assert_eq!(

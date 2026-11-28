@@ -14,6 +14,7 @@
 //! ### Directed graphs
 //!
 //! - [A*](directed/astar/index.html): find the shortest path in a weighted graph using an heuristic to guide the process ([⇒ Wikipedia][A*])
+//! - [Bellman-Ford](directed/bellman_ford/index.html): find the shortest path in a weighted graph which may have negative weights ([⇒ Wikipedia][Bellman-Ford])
 //! - [BFS](directed/bfs/index.html): explore nearest successors first, then widen the search ([⇒ Wikipedia][BFS])
 //! - [Bidirectional search](directed/bfs/fn.bfs_bidirectional.html): simultaneously explore paths forwards from the start and backwards from the goal ([=> Wikipedia][Bidirectional search])
 //! - [Brent](directed/cycle_detection/index.html): find a cycle in an infinite sequence ([⇒ Wikipedia][Brent])
@@ -89,6 +90,7 @@
 //! The minimum supported Rust version (MSRV) is Rust 1.88.0.
 //!
 //! [A*]: https://en.wikipedia.org/wiki/A*_search_algorithm
+//! [Bellman-Ford]: https://en.wikipedia.org/wiki/Bellman-Ford_algorithm
 //! [BFS]: https://en.wikipedia.org/wiki/Breadth-first_search
 //! [Bidirectional search]: https://en.wikipedia.org/wiki/Bidirectional_search
 //! [Brent]: https://en.wikipedia.org/wiki/Cycle_detection#Brent's_algorithm
@@ -132,6 +134,7 @@ type FxIndexSet<K> = IndexSet<K, BuildHasherDefault<FxHasher>>;
 /// Export all public functions and structures for an easy access.
 pub mod prelude {
     pub use crate::directed::astar::*;
+    pub use crate::directed::bellman_ford::*;
     pub use crate::directed::bfs::*;
     pub use crate::directed::count_paths::*;
     pub use crate::directed::cycle_detection::*;

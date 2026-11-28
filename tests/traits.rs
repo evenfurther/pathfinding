@@ -86,3 +86,23 @@ fn matrix_format_error_traits() {
     let copy = e;
     assert_eq!(copy.clone(), e);
 }
+
+#[test]
+fn bellman_ford_error_traits() {
+    let cycle = bellman_ford(&0, |_| vec![(0, -1)], |&n| n == 1).unwrap_err();
+    assert_eq!(cycle, BellmanFordError::NegativeCycle);
+    let copy = cycle;
+    assert_eq!(copy.clone(), cycle);
+    assert_ne!(format!("{cycle}"), "");
+    assert_ne!(format!("{cycle:?}"), "");
+    let _: &dyn std::error::Error = &cycle;
+
+    let overflow = bellman_ford(&0, |_| vec![(0, i8::MIN)], |&n| n == 1).unwrap_err();
+    assert_eq!(overflow, BellmanFordError::CostOverflow);
+    assert_ne!(cycle, overflow);
+    let copy = overflow;
+    assert_eq!(copy.clone(), overflow);
+    assert_ne!(format!("{overflow}"), "");
+    assert_ne!(format!("{overflow:?}"), "");
+    let _: &dyn std::error::Error = &overflow;
+}

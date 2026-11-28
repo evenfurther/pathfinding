@@ -1,7 +1,8 @@
 use criterion::{Criterion, criterion_group, criterion_main};
 use itertools::Itertools;
 use pathfinding::prelude::{
-    astar, bfs, bfs_bidirectional, dfs, dijkstra, fringe, idastar, iddfs, separate_components, yen,
+    astar, bellman_ford, bfs, bfs_bidirectional, dfs, dijkstra, fringe, idastar, iddfs,
+    separate_components, yen,
 };
 use rand::seq::SliceRandom;
 use rand::{Rng as _, RngExt as _, SeedableRng as _};
@@ -54,6 +55,21 @@ fn corner_to_corner_astar(c: &mut Criterion) {
                     |n| n.x == 64 && n.y == 64,
                 ),
                 None
+            );
+        });
+    });
+}
+
+fn corner_to_corner_bellman_ford(c: &mut Criterion) {
+    c.bench_function("corner_to_corner_bellman_ford", |b| {
+        b.iter(|| {
+            assert_ne!(
+                bellman_ford(
+                    &Pt::new(0, 0),
+                    |n| successors(n).into_iter().map(|n| (n, 1)),
+                    |n| n.x == 64 && n.y == 64,
+                ),
+                Ok(None)
             );
         });
     });
@@ -161,6 +177,21 @@ fn no_path_astar(c: &mut Criterion) {
                     |_| false,
                 ),
                 None
+            );
+        });
+    });
+}
+
+fn no_path_bellman_ford(c: &mut Criterion) {
+    c.bench_function("no_path_bellman_ford", |b| {
+        b.iter(|| {
+            assert_eq!(
+                bellman_ford(
+                    &Pt::new(2, 3),
+                    |n| successors(n).into_iter().map(|n| (n, 1)),
+                    |_| false,
+                ),
+                Ok(None)
             );
         });
     });
@@ -303,6 +334,7 @@ fn corner_to_corner_yen(c: &mut Criterion) {
 criterion_group!(
     benches,
     corner_to_corner_astar,
+    corner_to_corner_bellman_ford,
     corner_to_corner_bfs,
     corner_to_corner_bfs_bidirectional,
     corner_to_corner_dfs,
@@ -311,6 +343,7 @@ criterion_group!(
     corner_to_corner_idastar,
     corner_to_corner_iddfs,
     no_path_astar,
+    no_path_bellman_ford,
     no_path_bfs,
     no_path_bfs_bidirectional,
     no_path_dfs,
