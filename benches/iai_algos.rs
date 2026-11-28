@@ -9,7 +9,10 @@
 //! cannot see through, and consuming the result, keeps the measurement honest.
 
 use iai_callgrind::{library_benchmark, library_benchmark_group, main};
-use pathfinding::prelude::{astar, bfs, bfs_bidirectional, dfs, dijkstra, fringe, idastar, iddfs};
+use pathfinding::prelude::{
+    BellmanFordError, astar, bellman_ford, bfs, bfs_bidirectional, dfs, dijkstra, fringe, idastar,
+    iddfs,
+};
 use std::hint::black_box;
 
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -68,11 +71,65 @@ const fn one(_: &Pt) -> usize {
     1
 }
 
+const fn potential(p: &Pt) -> isize {
+    if (p.x + p.y).is_multiple_of(2) { 0 } else { 5 }
+}
+
+const fn is_snake_edge(a: &Pt, b: &Pt) -> bool {
+    if a.y.is_multiple_of(2) {
+        (b.x == a.x + 1 && b.y == a.y) || (a.x == 19 && b.x == 19 && b.y == a.y + 1)
+    } else {
+        (a.x > 0 && b.x == a.x - 1 && b.y == a.y) || (a.x == 0 && b.x == 0 && b.y == a.y + 1)
+    }
+}
+
+#[inline]
+fn signed_grid_successors(pt: &Pt) -> impl Iterator<Item = (Pt, isize)> + use<> {
+    let mut ret = Vec::with_capacity(4);
+    if 0 < pt.x {
+        ret.push(Pt::new(pt.x - 1, pt.y));
+    }
+    if pt.x < 19 {
+        ret.push(Pt::new(pt.x + 1, pt.y));
+    }
+    if 0 < pt.y {
+        ret.push(Pt::new(pt.x, pt.y - 1));
+    }
+    if pt.y < 19 {
+        ret.push(Pt::new(pt.x, pt.y + 1));
+    }
+
+    let from = pt.clone();
+    ret.into_iter().map(move |to| {
+        let base = if is_snake_edge(&from, &to) { 1 } else { 50 };
+        let cost = base + potential(&from) - potential(&to);
+        (to, cost)
+    })
+}
+
+const fn at_snake_end(n: &Pt) -> bool {
+    n.x == 0 && n.y == 19
+}
+
 type Path = Option<(Vec<Pt>, usize)>;
+type SignedPath = Option<(Vec<Pt>, isize)>;
 
 #[inline(never)]
 fn run_astar(start: &Pt, success: fn(&Pt) -> bool, heuristic: fn(&Pt) -> usize) -> Path {
     astar(start, weighted, heuristic, success)
+}
+
+#[inline(never)]
+fn run_bellman_ford(start: &Pt, success: fn(&Pt) -> bool) -> Result<Path, BellmanFordError> {
+    bellman_ford(start, weighted, success)
+}
+
+#[inline(never)]
+fn run_bellman_ford_negative(
+    start: &Pt,
+    success: fn(&Pt) -> bool,
+) -> Result<SignedPath, BellmanFordError> {
+    bellman_ford(start, signed_grid_successors, success)
 }
 
 #[inline(never)]
@@ -120,6 +177,13 @@ fn run_bfs_bidirectional_no_path(start: &Pt, end: &Pt) -> Option<Vec<Pt>> {
 fn corner_to_corner_astar() -> Path {
     let path = run_astar(&black_box(Pt::new(0, 0)), at_corner, Pt::heuristic);
     assert!(path.is_some());
+    path
+}
+
+#[library_benchmark]
+fn corner_to_corner_bellman_ford() -> Result<Path, BellmanFordError> {
+    let path = run_bellman_ford(&black_box(Pt::new(0, 0)), at_corner);
+    assert!(matches!(path, Ok(Some(_))));
     path
 }
 
@@ -180,6 +244,13 @@ fn no_path_astar() -> Path {
 }
 
 #[library_benchmark]
+fn no_path_bellman_ford() -> Result<Path, BellmanFordError> {
+    let path = run_bellman_ford(&black_box(Pt::new(2, 3)), never);
+    assert!(matches!(path, Ok(None)));
+    path
+}
+
+#[library_benchmark]
 fn no_path_bfs() -> Option<Vec<Pt>> {
     let path = run_bfs(&black_box(Pt::new(2, 3)), never);
     assert!(path.is_none());
@@ -217,10 +288,22 @@ fn no_path_fringe() -> Path {
     path
 }
 
+#[library_benchmark]
+fn negative_weights_bellman_ford() -> Result<SignedPath, BellmanFordError> {
+    let path = run_bellman_ford_negative(&black_box(Pt::new(0, 0)), at_snake_end);
+    assert_eq!(
+        path.as_ref()
+            .map(|p| p.as_ref().map(|(v, c)| (v.len(), *c))),
+        Ok(Some((400, 394)))
+    );
+    path
+}
+
 library_benchmark_group!(
     name = corner_to_corner;
     benchmarks =
         corner_to_corner_astar,
+        corner_to_corner_bellman_ford,
         corner_to_corner_bfs,
         corner_to_corner_bfs_bidirectional,
         corner_to_corner_dfs,
@@ -234,6 +317,7 @@ library_benchmark_group!(
     name = no_path;
     benchmarks =
         no_path_astar,
+        no_path_bellman_ford,
         no_path_bfs,
         no_path_bfs_bidirectional,
         no_path_dfs,
@@ -241,4 +325,14 @@ library_benchmark_group!(
         no_path_fringe
 );
 
-main!(library_benchmark_groups = corner_to_corner, no_path);
+library_benchmark_group!(
+    name = negative_weights;
+    benchmarks =
+        negative_weights_bellman_ford,
+);
+
+main!(
+    library_benchmark_groups = corner_to_corner,
+    no_path,
+    negative_weights
+);
