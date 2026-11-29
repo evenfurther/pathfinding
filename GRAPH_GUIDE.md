@@ -558,10 +558,14 @@ let result = dijkstra(
    - Custom structs
    - Tuples (e.g., `(i32, i32)` for grid coordinates)
 
-2. **Cost Types**: Costs must implement `Zero`, `Ord`, and `Copy`. Common choices:
-   - Unsigned integers (`u32`, `usize`)
-   - Signed integers (`i32`)
-   - For floating-point, use `ordered_float` crate
+2. **Cost Types**: Many weighted search algorithms require `Zero`, `Ord`, and `Copy`.
+   The exact bounds depend on the algorithm: for example, `fringe` also requires
+   `Bounded`, and an algorithm that checks for overflow may require `CheckedAdd`.
+   Check the function signature when choosing a cost type. Common choices:
+   - Unsigned integers (`u32`, `usize`) for non-negative costs
+   - Signed integers (`i32`) for algorithms that accept negative costs
+   - For floating-point costs, a wrapper from the `ordered_float` crate can provide
+     `Ord`; check that it also meets the algorithm’s other bounds
 
 3. **Heuristic Functions**: For A*, ensure your heuristic is admissible (never overestimates the true cost)
 
