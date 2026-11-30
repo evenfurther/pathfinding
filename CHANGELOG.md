@@ -1,4 +1,19 @@
 
+n.n.n / 2026-11-30
+==================
+
+  * Add Bellman-Ford shortest paths, including support for negative edge weights.
+  * Add caller-defined tie-breaking to A* and IDA*, and implement more standard
+    traits on public types.
+  * Avoid stack overflow on deep graphs in IDA*, IDDFS and path counting.
+  * Fix A* bag enumeration with zero-cost cycles, Yen's algorithm with parallel
+    edges, and Prim's algorithm with reversed edge endpoints.
+  * Fix matrix slicing, macro hygiene, row and column iteration, and grid
+    equality and iteration.
+  * Reduce allocations and repeated work across search, flow and graph
+    algorithms. Remove the integer-sqrt dependency.
+  * Clarify cost type bounds and disconnected-graph behavior.
+
 v4.16.0 / 2026-09-07
 ==================
 
