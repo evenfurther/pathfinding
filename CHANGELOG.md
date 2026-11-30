@@ -1,5 +1,5 @@
 
-n.n.n / 2026-11-30
+v4.17.0 / 2026-11-30
 ==================
 
   * Add Bellman-Ford shortest paths, including support for negative edge weights.
