@@ -1,3 +1,3 @@
 {
-    "extends": ["config:recommended", ":automergeMinor", ":automergePr"]
+    "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":automergeMinor", ":automergePr"]
 }
