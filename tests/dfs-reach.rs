@@ -31,3 +31,19 @@ fn no_stack_overflow_with_duplicates() {
     let expected: Vec<usize> = (0..=n).collect();
     assert_eq!(result, expected);
 }
+
+#[test]
+fn remaining_nodes_low_bound_ignores_visited_nodes() {
+    // 3 is a successor of both 0 and 1, so it is on the stack twice when it is visited.
+    let successors = |&n: &usize| match n {
+        0 => vec![1, 3],
+        1 => vec![3],
+        _ => vec![],
+    };
+    let mut it = dfs_reach(0, successors);
+    for (node, low_bound) in [(0, 2), (1, 1), (3, 0)] {
+        assert_eq!(it.next(), Some(node));
+        assert_eq!(it.remaining_nodes_low_bound(), low_bound);
+    }
+    assert_eq!(it.next(), None);
+}

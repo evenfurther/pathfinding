@@ -167,7 +167,12 @@ where
     /// new reachable nodes may be discovered while using the iterator.
     #[must_use]
     pub fn remaining_nodes_low_bound(&self) -> usize {
-        self.to_see.iter().collect::<FxHashSet<_>>().len()
+        // A node pushed more than once stays in `to_see` after it has been visited.
+        self.to_see
+            .iter()
+            .filter(|n| !self.visited.contains(n))
+            .collect::<FxHashSet<_>>()
+            .len()
     }
 }
 
