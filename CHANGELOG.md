@@ -1,4 +1,11 @@
 
+n.n.n / 2026-12-23
+==================
+
+  * fix(cliques): add slice-based maximal clique consumer
+  * fix(dfs): do not count visited nodes in `remaining_nodes_low_bound`
+  * fix(yen): explore all routes of equal cost before choosing the next one
+
 v4.17.0 / 2026-11-30
 ==================
 
