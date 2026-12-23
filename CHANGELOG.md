@@ -1,5 +1,5 @@
 
-n.n.n / 2026-12-23
+v4.18.0 / 2026-12-23
 ==================
 
   * fix(cliques): add slice-based maximal clique consumer
