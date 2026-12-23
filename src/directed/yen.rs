@@ -231,6 +231,11 @@ where
                 }
             }
         }
+        if routes.len() > ki + 1 {
+            // Routes of equal cost were added together. A route that is not explored yet may
+            // still lead to a better candidate than the best one so far.
+            continue;
+        }
         if let Some(k_route) = k_routes.pop() {
             let route = k_route.0;
             let cost = route.cost;
