@@ -258,3 +258,26 @@ fn edges_in_the_node_make_parallel_routes_distinct() {
     assert_eq!(routes[0], (vec![('A', None), ('B', Some(1))], 2));
     assert_eq!(routes[1], (vec![('A', None), ('B', Some(0))], 3));
 }
+
+/// Both routes of cost 2 must be explored before a more expensive route is chosen.
+#[test]
+fn equal_cost_paths_are_all_explored() {
+    let result = yen(
+        &'a',
+        |c| match c {
+            'a' => vec![('b', 1), ('c', 1)],
+            'b' => vec![('c', 1), ('e', 1)],
+            'c' => vec![('b', 1), ('d', 1), ('e', 1)],
+            'd' => vec![('e', 1)],
+            _ => vec![],
+        },
+        |c| *c == 'e',
+        5,
+    );
+
+    // The third route of cost 3 is a-c-d-e.
+    assert_eq!(
+        result.iter().map(|&(_, c)| c).collect::<Vec<_>>(),
+        vec![2, 2, 3, 3, 3]
+    );
+}
