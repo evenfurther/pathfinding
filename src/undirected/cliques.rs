@@ -23,8 +23,8 @@ where
     IN: IntoIterator<Item = N>,
 {
     let mut result = Vec::new();
-    let mut consumer = |n: &HashSet<N>| result.push(n.to_owned());
-    maximal_cliques(vertices, connected, &mut consumer);
+    let mut consumer = |clique: &[N]| result.push(clique.iter().cloned().collect());
+    maximal_cliques_slice(vertices, connected, &mut consumer);
     result
 }
 
@@ -46,6 +46,31 @@ where
     FN: FnMut(&N, &N) -> bool,
     IN: IntoIterator<Item = N>,
     CO: FnMut(&HashSet<N>),
+{
+    let mut slice_consumer = |clique: &[N]| {
+        consumer(&clique.iter().cloned().collect());
+    };
+    maximal_cliques_slice(vertices, connected, &mut slice_consumer);
+}
+
+/// Find all maximal cliques in an undirected graph.
+///
+/// That is, it lists all subsets of vertices with the two properties that each pair of vertices in
+/// one of the listed subsets is connected by an edge, and no listed subset can have
+/// any additional vertices added to it while preserving its complete connectivity.
+///  [Bron-Kerbosch algorithm](https://en.wikipedia.org/wiki/Bron%E2%80%93Kerbosch_algorithm).
+///
+///
+/// - `vertices` is the list of all nodes.
+/// - `connected` returns true if the two given node is connected.
+/// - `consumer` function called for each clique as a slice.
+///
+pub fn maximal_cliques_slice<N, FN, IN, CO>(vertices: IN, connected: &mut FN, consumer: &mut CO)
+where
+    N: Eq + Hash + Clone,
+    FN: FnMut(&N, &N) -> bool,
+    IN: IntoIterator<Item = N>,
+    CO: FnMut(&[N]),
 {
     // A vertex must not appear twice in a clique, so the list is deduplicated; keeping the
     // order it was given in keeps the output stable from one run to the next.
@@ -83,11 +108,11 @@ fn bron_kerbosch<N, FN, CO>(
 ) where
     N: Eq + Hash + Clone,
     FN: FnMut(&N, &N) -> bool,
-    CO: FnMut(&HashSet<N>),
+    CO: FnMut(&[N]),
 {
     if candidates.is_empty() {
         if excluded.is_empty() {
-            consumer(&clique.iter().cloned().collect());
+            consumer(clique);
         }
         return;
     }
