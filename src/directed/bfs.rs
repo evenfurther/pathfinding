@@ -209,12 +209,14 @@ where
     let middle = 'l: loop {
         let forward_layer = predecessors.len() - i_forwards;
         let backward_layer = successors.len() - i_backwards;
-        if forward_layer == 0 && backward_layer == 0 {
+        // An exhausted frontier has visited every node reachable from its
+        // endpoints. If the searches have not met by then, no path exists.
+        if forward_layer == 0 || backward_layer == 0 {
             break 'l None;
         }
 
         // Always expand the smaller frontier so the searches meet sooner.
-        if backward_layer == 0 || (forward_layer > 0 && forward_layer <= backward_layer) {
+        if forward_layer <= backward_layer {
             let layer_end = predecessors.len();
             while i_forwards < layer_end {
                 let node = predecessors.get_index(i_forwards).unwrap().0;
