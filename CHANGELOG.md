@@ -1,5 +1,5 @@
 
-n.n.n / 2026-12-29
+v4.18.1 / 2026-12-29
 ==================
 
   * fix(bfs): stop bidirectional search when either frontier is exhausted
