@@ -1,4 +1,9 @@
 
+n.n.n / 2026-12-29
+==================
+
+  * fix(bfs): stop bidirectional search when either frontier is exhausted
+
 v4.18.0 / 2026-12-23
 ==================
 
