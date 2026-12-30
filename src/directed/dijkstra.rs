@@ -422,15 +422,14 @@ where
     while let Some(SmallestHolder { cost, index }) = to_see.pop() {
         let successors = {
             let (node, &(_, c)) = parents.get_index(index).unwrap();
+            // A better path may have queued this node again. Discard stale entries
+            // before calling the stop predicate so a node is only examined once.
+            if cost > c {
+                continue;
+            }
             if stop(node) {
                 target_reached = Some(index);
                 break;
-            }
-            // We may have inserted a node several time into the binary heap if we found
-            // a better way to access it. Ensure that we are currently dealing with the
-            // best path and discard the others.
-            if cost > c {
-                continue;
             }
             successors(node)
         };
