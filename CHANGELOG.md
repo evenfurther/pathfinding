@@ -1,5 +1,5 @@
 
-n.n.n / 2026-12-30
+v4.18.2 / 2026-12-30
 ==================
 
   * fix(dijkstra): skip stale queue entries before stop predicate
