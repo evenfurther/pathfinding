@@ -239,17 +239,16 @@ where
         }
         let successors = {
             let (node, &(_, c)) = parents.get_index(index).unwrap(); // Cannot fail
+            // An improved path can leave an older entry in the heap.
+            // Ignore it before evaluating the goal predicate.
+            if cost > c {
+                continue;
+            }
             if success(node) {
                 min_cost = Some(cost);
                 if !sinks.contains(&index) {
                     sinks.push(index);
                 }
-            }
-            // We may have inserted a node several time into the binary heap if we found
-            // a better way to access it. Ensure that we are currently dealing with the
-            // best path and discard the others.
-            if cost > c {
-                continue;
             }
             successors(node)
         };
