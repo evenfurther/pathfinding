@@ -1,4 +1,11 @@
 
+n.n.n / 2026-12-30
+==================
+
+  * fix(dijkstra): skip stale queue entries before stop predicate
+  * fix(astar_bag): skip stale entries before checking the goal
+  * fix(astar): skip stale entries before checking the goal
+
 v4.18.1 / 2026-12-29
 ==================
 
