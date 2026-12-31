@@ -88,6 +88,31 @@ fn wikipedia_progressive_example_sparse() {
     wikipedia_progressive_example::<SparseCapacity<_>>();
 }
 
+fn repeated_vertices<EK: EdmondsKarp<i32>>() {
+    let edges = [(('A', 'B'), 3), (('B', 'C'), 5)];
+    let expected = (edges.map(|(edge, _)| (edge, 3)).to_vec(), 3, vec![edges[0]]);
+    // The input lists the same graph vertices, even if some labels are repeated.
+    for vertices in [
+        vec!['A', 'A', 'B', 'C'],
+        vec!['A', 'B', 'B', 'C'],
+        vec!['A', 'B', 'C', 'B'],
+        vec!['A', 'B', 'C'],
+    ] {
+        let result = edmonds_karp::<_, _, _, EK>(&vertices, &'A', &'C', edges);
+        assert_eq!(result, expected, "vertices: {vertices:?}");
+    }
+}
+
+#[test]
+fn repeated_vertices_dense() {
+    repeated_vertices::<DenseCapacity<_>>();
+}
+
+#[test]
+fn repeated_vertices_sparse() {
+    repeated_vertices::<SparseCapacity<_>>();
+}
+
 fn disconnected<EK: EdmondsKarp<isize>>() {
     let (caps, total, _) = edmonds_karp::<_, _, _, EK>(
         &['A', 'B'],

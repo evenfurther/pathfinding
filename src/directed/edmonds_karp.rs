@@ -25,7 +25,8 @@ pub type Edge<N, C> = ((N, N), C);
 /// A maximum flow going from `source` to `sink` will be computed, and the various
 /// flow values along with the total will be returned.
 ///
-/// - `vertices` is the collection of vertices in the graph.
+/// - `vertices` is the collection of vertices in the graph. Repeated vertex labels are
+///   treated as the same vertex.
 /// - `source` is the source node (the origin of the flow).
 /// - `sink` is the sink node (the target of the flow).
 /// - `caps` is an iterator-like object describing the positive capacities between the
@@ -59,11 +60,11 @@ where
     IC: IntoIterator<Item = Edge<N, C>>,
     EK: EdmondsKarp<C>,
 {
-    // Build a correspondence between N and 0..vertices.len() so that we can
-    // work with matrices more easily.
+    // Build a correspondence between distinct vertices and consecutive indices.
+    // Use the same mapping when converting the resulting flows and cut back to labels.
     let reverse = vertices.iter().collect::<FxIndexSet<_>>();
     let mut capacities = EK::new(
-        vertices.len(),
+        reverse.len(),
         reverse
             .get_index_of(source)
             .unwrap_or_else(|| panic!("source not found in vertices")),
@@ -83,11 +84,11 @@ where
     (
         paths
             .into_iter()
-            .map(|((a, b), c)| ((vertices[a], vertices[b]), c))
+            .map(|((a, b), c)| ((*reverse[a], *reverse[b]), c))
             .collect(),
         max,
         cut.into_iter()
-            .map(|((a, b), c)| ((vertices[a], vertices[b]), c))
+            .map(|((a, b), c)| ((*reverse[a], *reverse[b]), c))
             .collect(),
     )
 }
